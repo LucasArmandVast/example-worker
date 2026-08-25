@@ -6,4 +6,4 @@ utils=/opt/supervisor-scripts/utils
 
 source /venv/main/bin/activate
 pip install aiohttp
-exec python3 /opt/workspace-internal/pytorch-model/model.py
+exec python3 /opt/workspace-internal/sleep-model/model.py

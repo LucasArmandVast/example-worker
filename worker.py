@@ -1,12 +1,11 @@
 from vastai import Worker, WorkerConfig, HandlerConfig, LogActionConfig, BenchmarkConfig
 
-# vLLM model configuration
+# Sleep-task model configuration
 MODEL_SERVER_URL           = 'http://127.0.0.1'
 MODEL_SERVER_PORT          = 8080
-MODEL_LOG_FILE             = '/var/log/portal/pytorch-model.log'
+MODEL_LOG_FILE             = '/var/log/portal/sleep-model.log'
 MODEL_HEALTHCHECK_ENDPOINT = "/health"
 
-# vLLM-specific log messages
 MODEL_LOAD_LOG_MSG = [
     "Model Server Running",
 ]
@@ -15,11 +14,9 @@ MODEL_ERROR_LOG_MSGS = [
     "Traceback (most recent call last):"
 ]
 
-#
+# Benchmark: one short fixed-length sleep so recruited workers get a perf number
 benchmark_dataset = [
-    {
-        "max_train_batches_per_epoch" : 10
-    }
+    {"seconds": 1.0}
 ]
 
 worker_config = WorkerConfig(
@@ -27,22 +24,17 @@ worker_config = WorkerConfig(
     model_server_port=MODEL_SERVER_PORT,
     model_log_file=MODEL_LOG_FILE,
     model_healthcheck_url=MODEL_HEALTHCHECK_ENDPOINT,
-    # This determines how many async sessions we can have at one time on each worker
     max_sessions=1,
     handlers=[
-        # We need to provide a synchronous route
-        # to benchmark on, which determines the performance
-        # of each recruited worker machine
+        # One task at a time per worker: queue-mode scaling with
+        # requests_per_worker=1 pairs each task with a dedicated worker.
         HandlerConfig(
-            route="/start_sync_task",
+            route="/sleep",
             allow_parallel_requests=False,
             benchmark_config=BenchmarkConfig(
                 dataset=benchmark_dataset, runs=1, do_warmup=False
             )
         ),
-        HandlerConfig(route="/start_task"),
-        HandlerConfig(route="/status"),
-        HandlerConfig(route="/cancel_task"),
     ],
     log_action_config=LogActionConfig(
         on_load=MODEL_LOAD_LOG_MSG,

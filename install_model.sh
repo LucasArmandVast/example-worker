@@ -4,21 +4,21 @@ set -eo pipefail
 # Remove other unneeded services
 rm -rf /etc/supervisor/conf.d/*
 
-mkdir -p /opt/workspace-internal/pytorch-model
+mkdir -p /opt/workspace-internal/sleep-model
 mkdir -p /opt/supervisor-scripts
 
 # ------------------------------------------------------------------------------
 # Download model.py
 # ------------------------------------------------------------------------------
 curl -fsSL \
-  https://raw.githubusercontent.com/LucasArmandVast/example-worker/pytorch/model.py \
-  -o /opt/workspace-internal/pytorch-model/model.py
+  https://raw.githubusercontent.com/LucasArmandVast/example-worker/sleep-task/model.py \
+  -o /opt/workspace-internal/sleep-model/model.py
 
 # ------------------------------------------------------------------------------
 # Download model.sh
 # ------------------------------------------------------------------------------
 curl -fsSL \
-  https://raw.githubusercontent.com/LucasArmandVast/example-worker/pytorch/model.sh \
+  https://raw.githubusercontent.com/LucasArmandVast/example-worker/sleep-task/model.sh \
   -o /opt/supervisor-scripts/model.sh
 
 chmod +x /opt/supervisor-scripts/model.sh
@@ -26,9 +26,9 @@ chmod +x /opt/supervisor-scripts/model.sh
 # ------------------------------------------------------------------------------
 # Add Supervisor application
 # ------------------------------------------------------------------------------
-cat > /etc/supervisor/conf.d/pytorch-model.conf << 'EOF'
+cat > /etc/supervisor/conf.d/sleep-model.conf << 'EOF'
 # This program will always auto-start (no dependency on Portal config)
-[program:pytorch-model]
+[program:sleep-model]
 environment=PROC_NAME="%(program_name)s"
 command=/opt/supervisor-scripts/model.sh
 autostart=true
