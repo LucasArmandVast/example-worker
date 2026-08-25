@@ -26,11 +26,11 @@ worker_config = WorkerConfig(
     model_healthcheck_url=MODEL_HEALTHCHECK_ENDPOINT,
     max_sessions=1,
     handlers=[
-        # One task at a time per worker: queue-mode scaling with
-        # requests_per_worker=1 pairs each task with a dedicated worker.
+        # Parallel sleeps: the autoscaler's requests_per_worker caps how many
+        # tasks land on a worker; the handler must accept them concurrently.
         HandlerConfig(
             route="/sleep",
-            allow_parallel_requests=False,
+            allow_parallel_requests=True,
             benchmark_config=BenchmarkConfig(
                 dataset=benchmark_dataset, runs=1, do_warmup=False
             )
