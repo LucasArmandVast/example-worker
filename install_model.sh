@@ -1,8 +1,9 @@
 #!/bin/bash
 set -eo pipefail
 
-# Remove other unneeded services
-rm -rf /etc/supervisor/conf.d/*
+# Keep the image's stock services (pyworker.conf autostarts the pyworker in serverless mode);
+# only trim heavyweight extras we don't need for sleep tasks.
+rm -f /etc/supervisor/conf.d/jupyter.conf /etc/supervisor/conf.d/tensorboard.conf /etc/supervisor/conf.d/syncthing.conf
 
 mkdir -p /opt/workspace-internal/sleep-model
 mkdir -p /opt/supervisor-scripts
