@@ -22,7 +22,7 @@ MODEL_ERROR_LOG_MSGS = [
 
 # Benchmark: one short fixed-length sleep so recruited workers get a perf number
 benchmark_dataset = [
-    {"seconds": 1.0}
+    {"tokens": 256}
 ]
 
 worker_config = WorkerConfig(
@@ -37,8 +37,10 @@ worker_config = WorkerConfig(
         HandlerConfig(
             route="/sleep",
             allow_parallel_requests=True,
+            max_queue_time=600.0,
+            workload_calculator=lambda data: data.get("tokens", 256),
             benchmark_config=BenchmarkConfig(
-                dataset=benchmark_dataset, runs=1, do_warmup=False
+                dataset=benchmark_dataset, concurrency=10, runs=3
             )
         ),
     ],

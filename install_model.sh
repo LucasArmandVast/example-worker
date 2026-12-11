@@ -12,14 +12,14 @@ mkdir -p /opt/supervisor-scripts
 # Download model.py
 # ------------------------------------------------------------------------------
 curl -fsSL \
-  https://raw.githubusercontent.com/LucasArmandVast/example-worker/as2840-outcomes/model.py \
+  https://raw.githubusercontent.com/LucasArmandVast/example-worker/sim-vs-reality-sleep/model.py \
   -o /opt/workspace-internal/sleep-model/model.py
 
 # ------------------------------------------------------------------------------
 # Download model.sh
 # ------------------------------------------------------------------------------
 curl -fsSL \
-  https://raw.githubusercontent.com/LucasArmandVast/example-worker/as2840-outcomes/model.sh \
+  https://raw.githubusercontent.com/LucasArmandVast/example-worker/sim-vs-reality-sleep/model.sh \
   -o /opt/supervisor-scripts/model.sh
 
 chmod +x /opt/supervisor-scripts/model.sh
