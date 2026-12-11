@@ -1,16 +1,15 @@
-import nltk
-import random
 import os
+import random
+
+import nltk
 
 from vastai import Worker, WorkerConfig, HandlerConfig, LogActionConfig, BenchmarkConfig
 
-# vLLM model configuration
 MODEL_SERVER_URL           = 'http://127.0.0.1'
 MODEL_SERVER_PORT          = 18000
 MODEL_LOG_FILE             = '/var/log/portal/vllm.log'
 MODEL_HEALTHCHECK_ENDPOINT = "/health"
 
-# vLLM-specific log messages
 MODEL_LOAD_LOG_MSG = [
     "Application startup complete.",
 ]
@@ -25,24 +24,35 @@ MODEL_INFO_LOG_MSGS = [
     '"message":"Download'
 ]
 
+BENCHMARK_MAX_TOKENS = 500
+
 nltk.download("words")
 WORD_LIST = nltk.corpus.words.words()
 
 
+def exact_max_tokens(payload: dict) -> dict:
+    payload = dict(payload)
+    payload["ignore_eos"] = True
+    payload["min_tokens"] = payload.get("max_tokens", 0)
+    return payload
+
+
 def completions_benchmark_generator() -> dict:
-    prompt = " ".join(random.choices(WORD_LIST, k=int(250)))
     model = os.environ.get("MODEL_NAME")
     if not model:
         raise ValueError("MODEL_NAME environment variable not set")
-
-    benchmark_data = {
+    prompt = " ".join(random.choices(WORD_LIST, k=250))
+    return exact_max_tokens({
         "model": model,
         "prompt": prompt,
         "temperature": 0.7,
-        "max_tokens": 500,
-    }
+        "max_tokens": BENCHMARK_MAX_TOKENS,
+    })
 
-    return benchmark_data
+
+def max_tokens_workload(data: dict) -> float:
+    return data.get("max_tokens", 0)
+
 
 worker_config = WorkerConfig(
     model_server_url=MODEL_SERVER_URL,
@@ -52,19 +62,22 @@ worker_config = WorkerConfig(
     handlers=[
         HandlerConfig(
             route="/v1/completions",
-            workload_calculator= lambda data: data.get("max_tokens", 0),
+            workload_calculator=max_tokens_workload,
+            request_parser=exact_max_tokens,
             allow_parallel_requests=True,
-            max_queue_time=60.0,
+            max_queue_time=600.0,
             benchmark_config=BenchmarkConfig(
                 generator=completions_benchmark_generator,
-                concurrency=100
+                concurrency=10,
+                runs=3,
             )
         ),
         HandlerConfig(
             route="/v1/chat/completions",
-            workload_calculator= lambda data: data.get("max_tokens", 0),
+            workload_calculator=max_tokens_workload,
+            request_parser=exact_max_tokens,
             allow_parallel_requests=True,
-            max_queue_time=60.0,
+            max_queue_time=600.0,
         )
     ],
     log_action_config=LogActionConfig(
