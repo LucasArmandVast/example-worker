@@ -1,4 +1,10 @@
+import uuid
+from pathlib import Path
+
 from vastai import Worker, WorkerConfig, HandlerConfig, LogActionConfig, BenchmarkConfig
+
+FATAL_TOKEN = uuid.uuid4().hex
+Path("/tmp/as2840_fatal_token").write_text(FATAL_TOKEN)
 
 # Sleep-task model configuration
 MODEL_SERVER_URL           = 'http://127.0.0.1'
@@ -11,7 +17,7 @@ MODEL_LOAD_LOG_MSG = [
 ]
 
 MODEL_ERROR_LOG_MSGS = [
-    "Traceback (most recent call last):"
+    f"AS2840_FATAL_MODEL_ERROR {FATAL_TOKEN}"
 ]
 
 # Benchmark: one short fixed-length sleep so recruited workers get a perf number
